@@ -1,0 +1,22 @@
+{
+  "name": "dsh-desktop-pet",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "description": "DSH 桌面宠物插件：蓝发人鱼女仆透明置顶小窗，可拖拽/互动/换动作，头顶实时显示工作进度，自动避让对话窗口",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nikoniko258/ciallo"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "desktop-pet",
+    "pet",
+    "maid",
+    "mermaid"
+  ]
+}

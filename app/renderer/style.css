@@ -1,0 +1,191 @@
+/* dsh-desktop-pet 桌宠样式 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+}
+
+/* ---------- 头顶进度条 ---------- */
+#progress {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 168px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(140, 170, 230, 0.6);
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(30, 60, 120, 0.16);
+  font: 11px/1.4 "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: #3a4a6b;
+  pointer-events: none;
+  opacity: 0.96;
+}
+#progress .bar {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(120, 150, 210, 0.22);
+  overflow: hidden;
+}
+#progress .bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f9df7, #6fd6ff);
+  transition: width 0.6s ease;
+}
+#progress .pct {
+  min-width: 40px;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #3a6fd0;
+}
+#progress .task {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 240px;
+  padding: 1px 8px;
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 6px;
+  font-size: 10px;
+  color: #5a6a8a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 状态色 */
+#progress.done .pct { color: #2e9e5b; }
+#progress.done .bar i { background: linear-gradient(90deg, #35c07a, #7ee2a8); }
+#progress.idle .pct { color: #8a94a8; }
+#progress.idle .bar i { background: linear-gradient(90deg, #b8c2d4, #d3dcea); }
+
+/* ---------- 角色 ---------- */
+#pet {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  /* 固定像素高度（主进程 IPC 下发覆盖，不依赖 100vh）：
+     避免 Windows 移动窗口时尺寸漂移放大角色 */
+  height: 232px;
+  width: auto;
+  pointer-events: auto;
+  filter: drop-shadow(0 6px 14px rgba(30, 60, 120, 0.28));
+  animation: floaty 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+  50%      { transform: translateX(-50%) translateY(-14px) rotate(2deg); }
+}
+
+/* 开心：轻快弹跳 */
+.action-happy #pet {
+  animation-duration: 2.4s;
+  animation-name: bouncy;
+}
+@keyframes bouncy {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg) scale(1); }
+  30%      { transform: translateX(-50%) translateY(-18px) rotate(-2.5deg) scale(1.03); }
+  60%      { transform: translateX(-50%) translateY(-4px) rotate(2.5deg) scale(0.99); }
+  80%      { transform: translateX(-50%) translateY(-12px) rotate(-1.5deg) scale(1.01); }
+}
+
+/* 睡觉：变暗、缓慢下沉呼吸 */
+.action-sleep #pet {
+  animation-duration: 9s;
+  animation-name: sleepy;
+  filter: drop-shadow(0 4px 10px rgba(30, 60, 120, 0.2)) brightness(0.82) saturate(0.85);
+}
+@keyframes sleepy {
+  0%, 100% { transform: translateX(-50%) translateY(2px) rotate(0.5deg) scale(1); }
+  50%      { transform: translateX(-50%) translateY(8px) rotate(-0.5deg) scale(0.985); }
+}
+
+/* 游泳：左右大幅摇摆 */
+.action-swim #pet {
+  animation-duration: 3.2s;
+  animation-name: swimmy;
+}
+@keyframes swimmy {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(-6deg); }
+  50%      { transform: translateX(-50%) translateY(-8px) rotate(6deg); }
+}
+
+/* ---------- 气泡 ---------- */
+.bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bubble {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.95), rgba(140, 200, 255, 0.22));
+  border: 1.5px solid rgba(120, 180, 255, 0.5);
+  opacity: 0;
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  0%   { transform: translateY(0) scale(0.9); opacity: 0; }
+  14%  { opacity: 0.8; }
+  100% { transform: translateY(calc(-100vh - 30px)) scale(1.05); opacity: 0; }
+}
+
+/* ---------- 台词气泡 ---------- */
+#speech {
+  position: absolute;
+  left: 50%;
+  /* 固定定位（JS 按角色高度覆盖）：气泡贴在角色头顶上方，不依赖 100vh */
+  bottom: 248px;
+  transform: translateX(-50%) translateY(-14px) scale(0.92);
+  transform-origin: 50% 100%;
+  max-width: 250px;
+  padding: 9px 13px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #3a4a6b;
+  font: 13px/1.55 "Microsoft YaHei", "PingFang SC", sans-serif;
+  border-radius: 12px;
+  border: 1px solid rgba(140, 170, 230, 0.55);
+  box-shadow: 0 4px 14px rgba(30, 60, 120, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  white-space: pre-wrap;
+}
+#speech::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border-right: 1px solid rgba(140, 170, 230, 0.55);
+  border-bottom: 1px solid rgba(140, 170, 230, 0.55);
+  transform: translateX(-50%) rotate(45deg);
+}
+#speech.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-16px) scale(1);
+}
